@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+
+{% block title %}إعدادات الحساب | تعديل البروفايل{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        
+        <div class="glass-settings-card mb-5">
+            
+            <div class="card-header border-0 bg-transparent p-4 pb-2">
+                <h4 class="fw-bold text-white mb-1">
+                    <i class="bi bi-person-gear text-warning me-2"></i> إعدادات الملف الشخصي
+                </h4>
+                <p class="text-white-50 small">قم بتحديث بياناتك وخصوصية حسابك.</p>
+            </div>
+
+            <div class="card-body p-4 pt-2">
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    {% if u_form.errors or p_form.errors %}
+                        <div class="alert alert-danger bg-transparent border-danger text-white mb-4">
+                            <strong>انتبه:</strong> يرجى تصحيح الأخطاء أدناه.
+                            {{ u_form.non_field_errors }}
+                            {{ p_form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="text-center mb-5 position-relative">
+                        <div class="profile-edit-avatar-container mx-auto">
+                            {% if user.profile.avatar %}
+                                <img src="{{ user.profile.avatar.url }}" id="avatarPreview" class="profile-edit-avatar">
+                            {% else %}
+                                <div class="profile-edit-placeholder" id="placeholderDiv">
+                                    <i class="bi bi-person display-4 text-white-50"></i>
+                                </div>
+                                <img src="" id="avatarPreviewHidden" class="profile-edit-avatar d-none">
+                            {% endif %}
+                            
+                            <label for="id_avatar" class="camera-btn shadow-lg" title="تغيير الصورة">
+                                <i class="bi bi-camera-fill"></i>
+                            </label>
+                            
+                            <input type="file" name="avatar" id="id_avatar" class="d-none" accept="image/*" onchange="previewImage(this)">
+                        </div>
+                        <p class="text-white-50 small mt-3">اضغط على الكاميرا لتغيير صورتك</p>
+                    </div>
+
+                    <h6 class="text-warning mb-3 border-bottom border-secondary pb-2">البيانات الأساسية</h6>
+
+                    <div class="luxury-input-wrapper mb-4">
+                        <input type="text" name="username" id="id_username" 
+                               class="form-control-luxury" placeholder=" " 
+                               value="{{ u_form.username.value }}" required>
+                        <label for="id_username" class="floating-label">اسم المستخدم</label>
+                        <i class="bi bi-person-badge field-icon"></i>
+                        {% if u_form.username.errors %}
+                            <small class="text-danger d-block mt-1">{{ u_form.username.errors.0 }}</small>
+                        {% endif %}
+                    </div>
+
+                    <div class="luxury-input-wrapper mb-4">
+                        <input type="email" name="email" id="id_email" 
+                               class="form-control-luxury" placeholder=" " 
+                               value="{{ u_form.email.value }}" required>
+                        <label for="id_email" class="floating-label">البريد الإلكتروني</label>
+                        <i class="bi bi-envelope-at field-icon"></i>
+                        {% if u_form.email.errors %}
+                            <small class="text-danger d-block mt-1">{{ u_form.email.errors.0 }}</small>
+                        {% endif %}
+                    </div>
+
+                    <h6 class="text-warning mb-3 border-bottom border-secondary pb-2 mt-5">تفاصيل البروفايل</h6>
+
+                    <div class="luxury-input-wrapper mb-4">
+                        <textarea name="bio" id="id_bio" class="form-control-luxury" placeholder=" " rows="3">{{ p_form.bio.value|default:'' }}</textarea>
+                        <label for="id_bio" class="floating-label">النبذة التعريفية (Bio)</label>
+                        <i class="bi bi-card-text field-icon" style="top: 15px;"></i>
+                        {% if p_form.bio.errors %}
+                            <small class="text-danger d-block mt-1">{{ p_form.bio.errors.0 }}</small>
+                        {% endif %}
+                    </div>
+
+                    <div class="glass-switch-container p-3 mb-4 d-flex align-items-center justify-content-between rounded-3">
+                        <div>
+                            <h6 class="text-white fw-bold mb-1"><i class="bi bi-shield-lock me-2"></i> خصوصية المتابعين</h6>
+                            <p class="text-white-50 small mb-0">إخفاء قائمتي "المتابِعون" و "المتابَعون" عن الآخرين.</p>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input custom-switch" type="checkbox" name="followers_hidden" id="id_followers_hidden" {% if p_form.followers_hidden.value %}checked{% endif %}>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-3 mt-5 border-top border-white-10 pt-4">
+                        <a href="{% url 'profile' user.username %}" class="btn btn-glass-cancel px-4">إلغاء</a>
+                        <button type="submit" class="btn btn-gold px-5">
+                            حفظ التغييرات <i class="bi bi-check-lg ms-1"></i>
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    /* كارت الإعدادات الزجاجي */
+    .glass-settings-card {
+        background: rgba(25, 25, 25, 0.7);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 20px;
+        box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+
+    /* كونتينر الصورة */
+    .profile-edit-avatar-container {
+        position: relative; width: 140px; height: 140px;
+    }
+    .profile-edit-avatar {
+        width: 140px; height: 140px; border-radius: 50%;
+        border: 4px solid rgba(255,255,255,0.1); object-fit: cover;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .profile-edit-placeholder {
+        width: 140px; height: 140px; border-radius: 50%;
+        background: #222; display: flex; align-items: center; justify-content: center;
+        border: 4px solid rgba(255,255,255,0.1);
+    }
+    .camera-btn {
+        position: absolute; bottom: 5px; right: 5px;
+        background: #d4af37; color: #000;
+        width: 40px; height: 40px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer; border: 3px solid #1a1a1a;
+        transition: 0.3s; font-size: 1.2rem;
+    }
+    .camera-btn:hover { transform: scale(1.1); background: #fff; }
+
+    /* الحقول (Floating Style) */
+    .luxury-input-wrapper {
+        position: relative; border-bottom: 2px solid rgba(255,255,255,0.1);
+        background: rgba(255,255,255,0.02); border-radius: 8px 8px 0 0; transition: 0.3s;
+    }
+    .luxury-input-wrapper:focus-within { border-bottom-color: #d4af37; background: rgba(255,255,255,0.05); }
+    
+    .form-control-luxury {
+        background: transparent !important; border: none !important; color: #fff !important; width: 100%;
+        padding: 15px 15px 15px 45px; outline: none; resize: none; font-size: 1rem;
+    }
+    .floating-label {
+        position: absolute; top: 15px; right: 10px; color: rgba(255,255,255,0.5);
+        pointer-events: none; transition: 0.3s;
+    }
+    .form-control-luxury:focus ~ .floating-label,
+    .form-control-luxury:not(:placeholder-shown) ~ .floating-label {
+        top: -10px; font-size: 0.8rem; color: #d4af37; font-weight: bold; right: 0;
+    }
+    .field-icon { position: absolute; left: 15px; top: 18px; color: rgba(255,255,255,0.3); }
+
+    /* سويتش الخصوصية */
+    .glass-switch-container {
+        background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05);
+    }
+    .custom-switch {
+        width: 3em !important; height: 1.5em !important; cursor: pointer;
+        background-color: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.1);
+    }
+    .custom-switch:checked {
+        background-color: #d4af37; border-color: #d4af37;
+    }
+
+    /* الأزرار */
+    .btn-gold {
+        background: linear-gradient(45deg, #d4af37, #b48811); border: none;
+        color: #000; font-weight: bold; padding: 10px 25px; border-radius: 10px; transition: 0.3s;
+    }
+    .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(212, 175, 55, 0.4); }
+
+    .btn-glass-cancel {
+        background: rgba(255,255,255,0.05); color: #ccc; border-radius: 10px;
+        display: flex; align-items: center; justify-content: center; transition: 0.3s;
+        border: 1px solid rgba(255,255,255,0.1);
+    }
+    .btn-glass-cancel:hover { background: rgba(255,0,0,0.1); color: #ff6b6b; border-color: rgba(255,0,0,0.3); }
+
+    .border-white-10 { border-color: rgba(255,255,255,0.1) !important; }
+</style>
+
+<script>
+    function previewImage(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                var img = document.getElementById('avatarPreview');
+                var hiddenImg = document.getElementById('avatarPreviewHidden');
+                var placeholder = document.getElementById('placeholderDiv');
+
+                if (img) {
+                    img.src = e.target.result;
+                } else {
+                    if(placeholder) placeholder.classList.add('d-none');
+                    if(hiddenImg) {
+                        hiddenImg.src = e.target.result;
+                        hiddenImg.classList.remove('d-none');
+                        hiddenImg.id = 'avatarPreview';
+                    }
+                }
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
+{% endblock %}

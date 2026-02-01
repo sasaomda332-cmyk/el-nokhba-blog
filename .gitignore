@@ -1,0 +1,6 @@
+.venv/
+Lib/
+Scripts/
+__pycache__/
+*.pyc
+db.sqlite3

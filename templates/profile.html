@@ -1,0 +1,331 @@
+{% extends 'base.html' %}
+
+{% block title %}بروفايل {{ profile_user.username }} | النخبة{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    
+    <div class="col-lg-8 mb-5">
+        <div class="glass-profile-card p-4 text-center position-relative">
+            
+            <div class="mb-3 position-relative d-inline-block">
+                {% if profile_user.profile.avatar %}
+                    <img src="{{ profile_user.profile.avatar.url }}" class="profile-avatar-lg">
+                {% else %}
+                    <div class="profile-avatar-placeholder">
+                        <i class="bi bi-person-fill display-1"></i>
+                    </div>
+                {% endif %}
+                <span class="online-badge"></span>
+            </div>
+
+            <h3 class="fw-bold text-white mb-1">
+                {{ profile_user.username }}
+                {% if profile_user.profile.is_vip %}
+                    <i class="bi bi-patch-check-fill text-warning ms-1" title="حساب موثق"></i>
+                {% endif %}
+            </h3>
+            
+            {% if profile_user.profile.bio %}
+                <p class="text-white-50 mb-4 mx-auto" style="max-width: 500px;">{{ profile_user.profile.bio }}</p>
+            {% else %}
+                <p class="text-white-50 mb-4 small">لا توجد نبذة تعريفية.</p>
+            {% endif %}
+
+            <div class="d-flex justify-content-center gap-5 mb-4 text-white">
+                
+                <div class="text-center">
+                    <h5 class="fw-bold mb-0">{{ posts.count }}</h5>
+                    <small class="text-white-50">منشور</small>
+                </div>
+
+                <div class="text-center">
+                    {% if request.user == profile_user or not profile.followers_hidden %}
+                        <div class="stat-link" data-bs-toggle="modal" data-bs-target="#followersModal">
+                            <h5 class="fw-bold mb-0" id="followers-count">{{ profile.followed_by.count }}</h5>
+                            <small class="text-white-50">متابع</small>
+                        </div>
+                    {% else %}
+                        <div class="opacity-75" title="قائمة المتابعين مخفية">
+                            <h5 class="fw-bold mb-0">
+                                {{ profile.followed_by.count }} <i class="bi bi-lock-fill fs-6 text-warning"></i>
+                            </h5>
+                            <small class="text-white-50">متابع</small>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="text-center">
+                    {% if request.user == profile_user or not profile.followers_hidden %}
+                        <div class="stat-link" data-bs-toggle="modal" data-bs-target="#followingModal">
+                            <h5 class="fw-bold mb-0">{{ profile.follows.count }}</h5>
+                            <small class="text-white-50">يتابع</small>
+                        </div>
+                    {% else %}
+                        <div class="opacity-75" title="قائمة المتابعة مخفية">
+                            <h5 class="fw-bold mb-0">
+                                {{ profile.follows.count }} <i class="bi bi-lock-fill fs-6 text-warning"></i>
+                            </h5>
+                            <small class="text-white-50">يتابع</small>
+                        </div>
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <div class="d-flex justify-content-center gap-2">
+                {% if request.user == profile_user %}
+                    <a href="{% url 'edit_profile' %}" class="btn btn-outline-light rounded-pill px-4">
+                        <i class="bi bi-gear-fill me-1"></i> تعديل
+                    </a>
+                {% else %}
+                    <button class="btn {% if request.user.profile in profile.followed_by.all %}btn-outline-light{% else %}btn-gold{% endif %} rounded-pill px-4" 
+                            id="follow-btn" 
+                            data-url="{% url 'follow_unfollow' profile_user.username %}">
+                        {% if request.user.profile in profile.followed_by.all %}
+                            إلغاء المتابعة
+                        {% else %}
+                            متابعة
+                        {% endif %}
+                    </button>
+
+                    {% if can_chat %}
+                        <a href="{% url 'chat' profile_user.username %}" class="btn btn-outline-warning rounded-pill px-4">
+                            <i class="bi bi-chat-text-fill me-1"></i> مراسلة
+                        </a>
+                    {% endif %}
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <h5 class="text-white fw-bold mb-4 border-end border-4 border-warning pe-3">المنشورات</h5>
+
+        {% for post in posts %}
+            <div class="glass-post-card mb-5">
+                
+                <div class="p-3 d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center">
+                        {% if post.author.profile.avatar %}
+                            <img src="{{ post.author.profile.avatar.url }}" class="rounded-circle border border-secondary" width="40" height="40">
+                        {% else %}
+                            <div class="rounded-circle bg-dark border border-secondary d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;"><i class="bi bi-person-fill text-white"></i></div>
+                        {% endif %}
+                        <div class="ms-2">
+                            <h6 class="text-white fw-bold mb-0">{{ post.author.username }}</h6>
+                            <small class="text-white-50">{{ post.created_at|timesince }}</small>
+                        </div>
+                    </div>
+
+                    {% if request.user == post.author %}
+                        <div class="dropdown">
+                            <button class="btn btn-icon text-white-50" data-bs-toggle="dropdown"><i class="bi bi-three-dots"></i></button>
+                            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark">
+                                <li><a class="dropdown-item" href="{% url 'edit_post' post.slug %}">تعديل</a></li>
+                                <li><a class="dropdown-item text-danger" href="{% url 'delete_post' post.slug %}">حذف</a></li>
+                            </ul>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="media-container position-relative bg-black" ondblclick="handleDoubleClick('{{ post.slug }}')">
+                    <div class="love-animation" id="love-anim-{{ post.slug }}"><i class="bi bi-heart-fill"></i></div>
+                    {% if post.images.exists %}
+                        <img src="{{ post.images.first.image.url }}" class="w-100 d-block" style="max-height: 500px; object-fit: contain;">
+                    {% elif post.video %}
+                        <video controls class="w-100" style="max-height: 500px;"><source src="{{ post.video.url }}" type="video/mp4"></video>
+                    {% endif %}
+                </div>
+
+                <div class="p-3">
+                    <div class="d-flex align-items-center gap-4 mb-2">
+                        <a href="{% url 'like_post' post.slug %}" class="like-btn d-flex align-items-center gap-1 text-decoration-none" id="btn-like-{{ post.slug }}">
+                            <i class="bi {% if request.user in post.likes.all %}bi-heart-fill text-danger{% else %}bi-heart text-white{% endif %} fs-4 transition-icon"></i>
+                        </a>
+                        <a href="{% url 'post_detail' post.slug %}#comment-section" class="text-decoration-none">
+                            <i class="bi bi-chat-dots text-white fs-4 hover-gold"></i>
+                        </a>
+                        <button class="share-btn bg-transparent border-0 p-0" data-url="{% url 'post_detail' post.slug %}" data-title="{{ post.title }}">
+                            <i class="bi bi-send text-white fs-4 hover-gold"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="mb-2">
+                        <span class="fw-bold text-white" id="count-{{ post.slug }}">
+                            {% if post.likes.count > 0 %}{{ post.likes.count }} إعجاب{% else %}كن أول المعجبين{% endif %}
+                        </span>
+                    </div>
+
+                    <p class="text-white mb-1">
+                        <span class="fw-bold ms-1">{{ post.author.username }}</span>
+                        <span class="text-white-50">{{ post.content|truncatewords:15 }}</span>
+                    </p>
+                </div>
+
+            </div>
+        {% empty %}
+            <div class="glass-post-card p-5 text-center">
+                <i class="bi bi-camera text-white-50 display-1"></i>
+                <h5 class="text-white mt-3">لا توجد منشورات</h5>
+            </div>
+        {% endfor %}
+
+    </div>
+</div>
+
+<div class="modal fade" id="followersModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content glass-modal">
+            <div class="modal-header border-bottom border-secondary">
+                <h5 class="modal-title text-white fw-bold">المتابِعون</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0" style="max-height: 400px; overflow-y: auto;">
+                <ul class="list-group list-group-flush bg-transparent">
+                    {% for p in profile.followed_by.all %}
+                    <li class="list-group-item bg-transparent border-secondary text-white d-flex align-items-center p-3">
+                        <a href="{% url 'profile' p.user.username %}" class="d-flex align-items-center text-decoration-none text-white w-100">
+                            {% if p.avatar %}
+                                <img src="{{ p.avatar.url }}" class="rounded-circle me-2" width="40" height="40">
+                            {% else %}
+                                <div class="rounded-circle bg-dark border border-secondary d-flex align-items-center justify-content-center me-2" style="width: 40px; height: 40px;"><i class="bi bi-person text-white"></i></div>
+                            {% endif %}
+                            <span class="fw-bold">{{ p.user.username }}</span>
+                        </a>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item bg-transparent text-center text-white-50 p-4">لا يوجد متابعين بعد.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="followingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content glass-modal">
+            <div class="modal-header border-bottom border-secondary">
+                <h5 class="modal-title text-white fw-bold">يتابع</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-0" style="max-height: 400px; overflow-y: auto;">
+                <ul class="list-group list-group-flush bg-transparent">
+                    {% for p in profile.follows.all %}
+                    <li class="list-group-item bg-transparent border-secondary text-white d-flex align-items-center p-3">
+                        <a href="{% url 'profile' p.user.username %}" class="d-flex align-items-center text-decoration-none text-white w-100">
+                            {% if p.avatar %}
+                                <img src="{{ p.avatar.url }}" class="rounded-circle me-2" width="40" height="40">
+                            {% else %}
+                                <div class="rounded-circle bg-dark border border-secondary d-flex align-items-center justify-content-center me-2" style="width: 40px; height: 40px;"><i class="bi bi-person text-white"></i></div>
+                            {% endif %}
+                            <span class="fw-bold">{{ p.user.username }}</span>
+                        </a>
+                    </li>
+                    {% empty %}
+                    <li class="list-group-item bg-transparent text-center text-white-50 p-4">لا يتابع أحد بعد.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* تنسيقات البروفايل */
+    .glass-profile-card {
+        background: rgba(30, 30, 30, 0.6); backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px;
+    }
+    .profile-avatar-lg, .profile-avatar-placeholder {
+        width: 130px; height: 130px; border-radius: 50%; object-fit: cover;
+        border: 4px solid #d4af37; padding: 3px;
+    }
+    .profile-avatar-placeholder { background: #222; display: flex; align-items: center; justify-content: center; color: #fff; }
+    .online-badge { position: absolute; bottom: 10px; right: 10px; width: 20px; height: 20px; background: #28a745; border: 3px solid #1a1a1a; border-radius: 50%; }
+
+    /* تنسيقات المودال (القوائم) */
+    .glass-modal {
+        background: rgba(20, 20, 20, 0.95); backdrop-filter: blur(15px);
+        border: 1px solid rgba(212, 175, 55, 0.3); border-radius: 15px;
+    }
+    .stat-link { cursor: pointer; transition: 0.3s; }
+    .stat-link:hover { transform: scale(1.1); color: #d4af37; }
+    .stat-link:hover h5, .stat-link:hover small { color: #d4af37; }
+
+    /* كروت البوستات */
+    .glass-post-card {
+        background: rgba(20, 20, 20, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 15px; overflow: hidden;
+    }
+    .love-animation {
+        position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+        font-size: 6rem; color: rgba(255, 255, 255, 0.9); pointer-events: none; z-index: 10;
+        text-shadow: 0 0 20px rgba(220, 53, 69, 0.8);
+    }
+    .love-animation.animate { animation: pop-heart 0.8s ease-out; }
+    @keyframes pop-heart {
+        0% { transform: translate(-50%, -50%) scale(0); opacity: 0; }
+        20% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+        100% { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+    }
+</style>
+
+<script>
+    // 1. زر المتابعة
+    const followBtn = document.getElementById('follow-btn');
+    if (followBtn) {
+        followBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const url = this.dataset.url;
+            const countElement = document.getElementById('followers-count');
+            
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+            const csrftoken = getCookie('csrftoken');
+
+            fetch(url, {
+                method: 'POST',
+                headers: { 'X-CSRFToken': csrftoken, 'X-Requested-With': 'XMLHttpRequest' }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.is_following) {
+                    followBtn.textContent = 'إلغاء المتابعة';
+                    followBtn.classList.remove('btn-gold');
+                    followBtn.classList.add('btn-outline-light');
+                } else {
+                    followBtn.textContent = 'متابعة';
+                    followBtn.classList.remove('btn-outline-light');
+                    followBtn.classList.add('btn-gold');
+                }
+                if (countElement) countElement.textContent = data.followers_count;
+            })
+            .catch(console.error);
+        });
+    }
+
+    // 2. دبل كليك لايك
+    function handleDoubleClick(slug) {
+        const btn = document.getElementById('btn-like-' + slug);
+        if (btn) btn.click(); 
+        const heart = document.getElementById('love-anim-' + slug);
+        heart.classList.add('animate');
+        setTimeout(() => heart.classList.remove('animate'), 800);
+    }
+</script>
+{% endblock %}

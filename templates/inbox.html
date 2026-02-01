@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}صندوق الوارد | رسائل النخبة{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4 px-2">
+            <h4 class="text-white fw-bold mb-0">
+                <i class="bi bi-chat-square-quote-fill text-warning me-2"></i> الرسائل الواردة
+            </h4>
+        </div>
+
+        <div class="inbox-container">
+            {% for msg in msgs %}
+                <a href="{% url 'chat' msg.sender.username %}" class="text-decoration-none">
+                    <div class="glass-message-card mb-3 d-flex align-items-center p-3">
+                        
+                        <div class="flex-shrink-0 position-relative">
+                            {% if msg.sender.profile.avatar %}
+                                <img src="{{ msg.sender.profile.avatar.url }}" class="inbox-avatar">
+                            {% else %}
+                                <div class="inbox-avatar-placeholder"><i class="bi bi-person-fill"></i></div>
+                            {% endif %}
+                            
+                            </div>
+
+                        <div class="flex-grow-1 ms-3 overflow-hidden">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <h6 class="text-white fw-bold mb-0 hover-gold">{{ msg.sender.username }}</h6>
+                                <small class="text-white-50" style="font-size: 0.75rem;">
+                                    {{ msg.timestamp|timesince }}
+                                </small>
+                            </div>
+                            <p class="text-white-50 mb-0 text-truncate small">
+                                <i class="bi bi-reply-fill me-1 text-warning"></i> {{ msg.content }}
+                            </p>
+                        </div>
+
+                        <div class="flex-shrink-0 ms-3 text-gold opacity-50 arrow-icon">
+                            <i class="bi bi-chevron-left"></i>
+                        </div>
+                    </div>
+                </a>
+            {% empty %}
+                <div class="text-center py-5 glass-empty">
+                    <i class="bi bi-inbox display-1 mb-3 opacity-25 text-white"></i>
+                    <h5 class="text-white">صندوق الوارد فارغ</h5>
+                    <p class="text-white-50 small">لم تتلق أي رسائل جديدة حتى الآن.</p>
+                </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+
+<style>
+    /* كارت الرسالة الزجاجي */
+    .glass-message-card {
+        background: rgba(30, 30, 30, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+    }
+    
+    /* تأثير الهوفر */
+    .glass-message-card:hover {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(212, 175, 55, 0.3);
+        transform: translateX(-5px); /* حركة لليسار */
+    }
+
+    /* صور البروفايل */
+    .inbox-avatar, .inbox-avatar-placeholder { 
+        width: 55px; height: 55px; border-radius: 50%; object-fit: cover; 
+        border: 1px solid rgba(255,255,255,0.1); 
+    }
+    .inbox-avatar-placeholder { 
+        background: #333; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 1.2rem;
+    }
+
+    /* النصوص والأيقونات */
+    .hover-gold { transition: 0.2s; }
+    .glass-message-card:hover .hover-gold { color: #d4af37 !important; }
+    
+    .text-gold { color: #d4af37; }
+    
+    .arrow-icon { transition: 0.3s; }
+    .glass-message-card:hover .arrow-icon { opacity: 1; transform: translateX(-3px); }
+
+    /* حالة الفراغ */
+    .glass-empty { 
+        border: 2px dashed rgba(255,255,255,0.1); border-radius: 20px; background: rgba(255,255,255,0.01);
+    }
+</style>
+{% endblock %}

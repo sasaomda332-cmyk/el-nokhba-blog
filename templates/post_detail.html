@@ -1,0 +1,239 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.title }} | التفاصيل{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        
+        <div class="mb-3">
+            <a href="{% url 'post_list' %}" class="text-white-50 text-decoration-none">
+                <i class="bi bi-arrow-right me-1"></i> العودة للرئيسية
+            </a>
+        </div>
+
+        <div class="glass-post-card mb-5">
+            
+            <div class="p-3 d-flex align-items-center justify-content-between border-bottom border-white-10">
+                <div class="d-flex align-items-center">
+                    <a href="{% url 'profile' post.author.username %}">
+                        {% if post.author.profile.avatar %}
+                            <img src="{{ post.author.profile.avatar.url }}" class="rounded-circle border border-warning" width="45" height="45">
+                        {% else %}
+                            <div class="rounded-circle bg-dark border border-warning d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                                <i class="bi bi-person-fill text-white"></i>
+                            </div>
+                        {% endif %}
+                    </a>
+                    <div class="ms-3">
+                        <h6 class="text-white fw-bold mb-0">
+                            {{ post.author.username }}
+                            <span class="badge bg-gold text-dark ms-2" style="font-size: 0.6rem;">الناشر</span>
+                        </h6>
+                        <small class="text-white-50">{{ post.created_at|date:"d M, h:i A" }}</small>
+                    </div>
+                </div>
+
+                {% if request.user == post.author %}
+                    <div class="dropdown">
+                        <button class="btn btn-icon text-white-50" data-bs-toggle="dropdown"><i class="bi bi-three-dots-vertical"></i></button>
+                        <ul class="dropdown-menu dropdown-menu-end dropdown-menu-dark">
+                            <li><a class="dropdown-item" href="{% url 'edit_post' post.slug %}">تعديل</a></li>
+                            <li><a class="dropdown-item text-danger" href="{% url 'delete_post' post.slug %}">حذف</a></li>
+                        </ul>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="p-3">
+                {% if post.title %}
+                    <h5 class="fw-bold text-white mb-2">{{ post.title }}</h5>
+                {% endif %}
+                <p class="text-white-50" style="line-height: 1.6; font-size: 1.05rem;">{{ post.content|linebreaksbr }}</p>
+            </div>
+
+            {% if post.images.exists %}
+                <div id="carouselDetail" class="carousel slide mb-3">
+                    <div class="carousel-inner">
+                        {% for img in post.images.all %}
+                            <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                                <img src="{{ img.image.url }}" class="d-block w-100" style="max-height: 600px; object-fit: contain; background: #000;">
+                            </div>
+                        {% endfor %}
+                    </div>
+                    {% if post.images.count > 1 %}
+                        <button class="carousel-control-prev" type="button" data-bs-target="#carouselDetail" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span></button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#carouselDetail" data-bs-slide="next"><span class="carousel-control-next-icon"></span></button>
+                    {% endif %}
+                </div>
+            {% elif post.video %}
+                <video controls class="w-100 mb-3" style="max-height: 500px;">
+                    <source src="{{ post.video.url }}" type="video/mp4">
+                </video>
+            {% endif %}
+
+            <div class="p-3 border-top border-white-10 d-flex gap-4">
+                <a href="{% url 'like_post' post.slug %}" class="text-decoration-none like-btn d-flex align-items-center gap-1">
+                    <i class="bi {% if request.user in post.likes.all %}bi-heart-fill text-danger{% else %}bi-heart text-white{% endif %} fs-4"></i>
+                    <span class="text-white">{{ post.likes.count }}</span>
+                </a>
+                <div class="d-flex align-items-center gap-1">
+                    <i class="bi bi-chat-dots text-gold fs-4"></i>
+                    <span class="text-white">{{ comments.count }}</span>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="comments-section" id="comment-section">
+            <h5 class="text-white fw-bold mb-4 border-end border-4 border-warning pe-2">التعليقات</h5>
+
+            <div class="glass-form p-3 mb-5 d-flex gap-3 align-items-start">
+                {% if user.profile.avatar %}
+                    <img src="{{ user.profile.avatar.url }}" class="rounded-circle" width="40" height="40">
+                {% else %}
+                    <div class="rounded-circle bg-dark d-flex align-items-center justify-content-center text-white" style="width: 40px; height: 40px;">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                {% endif %}
+                <form method="post" class="flex-grow-1">
+                    {% csrf_token %}
+                    <div class="input-group">
+                        <input type="text" name="content" class="form-control bg-transparent text-white border-secondary" placeholder="أضف تعليقاً..." required>
+                        <button class="btn btn-gold" type="submit"><i class="bi bi-send-fill"></i></button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="comments-list">
+                {% for comment in comments %}
+                    <div class="comment-item mb-4">
+                        <div class="d-flex gap-3">
+                            <a href="{% url 'profile' comment.author.username %}">
+                                {% if comment.author.profile.avatar %}
+                                    <img src="{{ comment.author.profile.avatar.url }}" class="rounded-circle" width="40" height="40">
+                                {% else %}
+                                    <div class="rounded-circle bg-dark text-white d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;"><i class="bi bi-person"></i></div>
+                                {% endif %}
+                            </a>
+                            
+                            <div class="flex-grow-1">
+                                <div class="bg-glass-comment p-3 rounded-3">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <h6 class="fw-bold text-white mb-0">
+                                            {{ comment.author.username }}
+                                            {% if comment.author == post.author %}
+                                                <span class="badge bg-gold text-dark ms-2" style="font-size: 0.6rem;">الناشر</span>
+                                            {% endif %}
+                                        </h6>
+                                        <small class="text-white-50" style="font-size: 0.7rem;">{{ comment.created_at|timesince }}</small>
+                                    </div>
+                                    <p class="text-white-50 mb-0 small">{{ comment.content }}</p>
+                                </div>
+
+                                <div class="d-flex gap-3 mt-1 ms-2">
+                                    <button class="btn btn-link text-decoration-none text-gold p-0 small" onclick="toggleReplyForm('{{ comment.id }}')">رد</button>
+                                    {% if request.user == comment.author or request.user == post.author %}
+                                        <a href="{% url 'delete_comment' comment.id %}" class="text-decoration-none text-danger p-0 small">حذف</a>
+                                    {% endif %}
+                                </div>
+
+                                <div id="reply-form-{{ comment.id }}" class="mt-2 d-none reply-form-container">
+                                    <form method="post" class="d-flex gap-2">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="parent_id" value="{{ comment.id }}">
+                                        <input type="text" name="content" class="form-control form-control-sm bg-dark text-white border-secondary" placeholder="رد على {{ comment.author.username }}..." required>
+                                        <button type="submit" class="btn btn-sm btn-gold">نشر</button>
+                                    </form>
+                                </div>
+
+                                {% for reply in comment.replies.all %}
+                                    <div class="d-flex gap-3 mt-3 me-4 border-end border-secondary pe-3"> <a href="{% url 'profile' reply.author.username %}">
+                                            {% if reply.author.profile.avatar %}
+                                                <img src="{{ reply.author.profile.avatar.url }}" class="rounded-circle" width="30" height="30">
+                                            {% else %}
+                                                <div class="rounded-circle bg-dark text-white d-flex align-items-center justify-content-center" style="width: 30px; height: 30px;"><i class="bi bi-person"></i></div>
+                                            {% endif %}
+                                        </a>
+                                        <div class="flex-grow-1">
+                                            <div class="bg-glass-reply p-2 rounded-3">
+                                                <div class="d-flex justify-content-between">
+                                                    <h6 class="fw-bold text-white mb-0 small">
+                                                        {{ reply.author.username }}
+                                                        {% if reply.author == post.author %}
+                                                            <i class="bi bi-patch-check-fill text-warning ms-1" title="الناشر"></i>
+                                                        {% endif %}
+                                                    </h6>
+                                                </div>
+                                                <p class="text-white-50 mb-0 small">{{ reply.content }}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="text-center py-4">
+                        <p class="text-white-50">لا توجد تعليقات بعد. كن أول المشاركين!</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<style>
+    /* كارت البوست */
+    .glass-post-card {
+        background: rgba(20, 20, 20, 0.6);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 15px; overflow: hidden;
+    }
+    
+    /* خلفيات التعليقات */
+    .bg-glass-comment {
+        background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .bg-glass-reply {
+        background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.02);
+    }
+    
+    /* شارة الناشر */
+    .bg-gold { background-color: #d4af37; color: #000; font-weight: bold; }
+    .text-gold { color: #d4af37; }
+
+    /* فورم الكتابة */
+    .glass-form {
+        background: rgba(30, 30, 30, 0.5); border-radius: 10px; border: 1px solid rgba(255,255,255,0.05);
+    }
+    .border-white-10 { border-color: rgba(255,255,255,0.1) !important; }
+</style>
+
+<script>
+    // 1. إظهار/إخفاء فورم الرد
+    function toggleReplyForm(commentId) {
+        const form = document.getElementById('reply-form-' + commentId);
+        form.classList.toggle('d-none');
+    }
+
+    // 2. النزول التلقائي للكومنتات (لو جاي من زرار الكومنت في الرئيسية)
+    document.addEventListener("DOMContentLoaded", function() {
+        if (window.location.hash === '#comment-section') {
+            const section = document.getElementById('comment-section');
+            if (section) {
+                // استنى ثانية عشان الصور تحمل وبعدين انزل
+                setTimeout(() => {
+                    section.scrollIntoView({ behavior: 'smooth' });
+                    // اعمل فوكس على الانبوت
+                    const input = section.querySelector('input[name="content"]');
+                    if(input) input.focus();
+                }, 500);
+            }
+        }
+    });
+</script>
+{% endblock %}

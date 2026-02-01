@@ -1,0 +1,180 @@
+<div class="col-lg-4 d-none d-lg-block">
+    <div class="position-sticky" style="top: 90px; z-index: 99;">
+        
+        {% if user.is_authenticated %}
+        <div class="glass-sidebar-card mb-4 text-center overflow-hidden position-relative">
+            
+            <div class="card-highlight-top"></div>
+
+            <div class="card-body p-4">
+                <div class="position-relative d-inline-block mb-3 profile-avatar-container">
+                    <a href="{% url 'profile' user.username %}">
+                        {% if user.profile.avatar %}
+                            <img src="{{ user.profile.avatar.url }}" class="sidebar-avatar">
+                        {% else %}
+                            <div class="sidebar-avatar-placeholder">
+                                <i class="bi bi-person text-warning display-6"></i>
+                            </div>
+                        {% endif %}
+                    </a>
+                    
+                    {% if user.profile.is_vip %}
+                        <span class="sidebar-vip-badge" title="VIP Account">
+                            <i class="bi bi-patch-check-fill text-warning"></i>
+                        </span>
+                    {% endif %}
+                </div>
+                
+                <h5 class="fw-bold text-white mb-1">{{ user.username }}</h5>
+                <p class="text-white-50 small mb-4 px-2" style="line-height: 1.5;">
+                    {{ user.profile.bio|default:"مرحبًا بك في عالم النخبة."|truncatechars:60 }}
+                </p>
+                
+                <div class="d-flex justify-content-center gap-3 mb-4 stats-container">
+                    <div class="stat-item">
+                        <span class="d-block fw-bold text-white h5 mb-0">{{ user.posts.count }}</span>
+                        <small class="text-white-50">منشور</small>
+                    </div>
+                    <div class="stat-divider"></div>
+                    <div class="stat-item">
+                        <span class="d-block fw-bold text-white h5 mb-0" id="sidebar-followers">{{ user.profile.followers.count }}</span>
+                        <small class="text-white-50">متابع</small>
+                    </div>
+                </div>
+
+                <a href="{% url 'profile' user.username %}" class="btn btn-outline-gold w-100 rounded-pill btn-sm fw-bold">
+                    عرض الملف الشخصي <i class="bi bi-arrow-left-short"></i>
+                </a>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if suggestions %}
+        <div class="glass-sidebar-card mb-4">
+            <div class="card-header bg-transparent border-bottom border-white-10 py-3 d-flex align-items-center">
+                <i class="bi bi-stars text-warning me-2"></i>
+                <h6 class="mb-0 fw-bold text-white">نخبة مقترحة لك</h6>
+            </div>
+            
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush bg-transparent">
+                    {% for profile in suggestions %}
+                    <li class="list-group-item bg-transparent border-white-10 d-flex justify-content-between align-items-center px-3 py-3 hover-bg-light">
+                        
+                        <div class="d-flex align-items-center">
+                            <a href="{% url 'profile' profile.user.username %}" class="position-relative">
+                                {% if profile.avatar %}
+                                    <img src="{{ profile.avatar.url }}" class="rounded-circle suggestion-avatar">
+                                {% else %}
+                                    <div class="rounded-circle suggestion-placeholder">
+                                        <i class="bi bi-person-fill text-white-50"></i>
+                                    </div>
+                                {% endif %}
+                            </a>
+                            <div class="ms-3">
+                                <a href="{% url 'profile' profile.user.username %}" class="text-decoration-none d-block">
+                                    <span class="fw-bold text-white suggestion-name">{{ profile.user.username }}</span>
+                                </a>
+                                <small class="text-white-50" style="font-size: 0.7rem;">عضو جديد</small>
+                            </div>
+                        </div>
+
+                        <button class="btn btn-sm btn-gold-mini rounded-circle follow-btn" 
+                                data-url="{% url 'follow_unfollow' profile.user.username %}"
+                                title="متابعة">
+                            <i class="bi bi-plus-lg"></i>
+                        </button>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="text-center mt-4">
+            <p class="small text-white-50 mb-0">
+                &copy; 2026 <span class="text-warning fw-bold">SALAH BLOG</span><br>
+                جميع الحقوق محفوظة
+            </p>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    /* الكارت الزجاجي */
+    .glass-sidebar-card {
+        background: rgba(30, 30, 30, 0.6);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 20px;
+        transition: 0.3s;
+    }
+    
+    /* الإضاءة العلوية */
+    .card-highlight-top {
+        position: absolute; top: 0; left: 0; width: 100%; height: 60px;
+        background: radial-gradient(ellipse at center top, rgba(212, 175, 55, 0.15), transparent 70%);
+        border-radius: 20px 20px 0 0;
+    }
+
+    /* صورة البروفايل */
+    .sidebar-avatar, .sidebar-avatar-placeholder {
+        width: 80px; height: 80px;
+        border-radius: 50%;
+        border: 3px solid rgba(30, 30, 30, 1); /* فاصل غامق */
+        box-shadow: 0 0 0 2px #d4af37; /* إطار دهبي خارجي */
+        object-fit: cover;
+    }
+    .sidebar-avatar-placeholder {
+        background: #1a1a1a; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* شارة التوثيق */
+    .sidebar-vip-badge {
+        position: absolute; bottom: 5px; right: 0;
+        background: #000; border-radius: 50%;
+        width: 24px; height: 24px;
+        display: flex; align-items: center; justify-content: center;
+        border: 2px solid #1a1a1a;
+    }
+
+    /* الإحصائيات */
+    .stat-divider {
+        width: 1px; background: rgba(255, 255, 255, 0.1); margin: 0 10px;
+    }
+
+    /* زرار البروفايل */
+    .btn-outline-gold {
+        color: #d4af37; border: 1px solid #d4af37; background: transparent; transition: 0.3s;
+    }
+    .btn-outline-gold:hover {
+        background: #d4af37; color: #000; box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+    }
+
+    /* الاقتراحات */
+    .suggestion-avatar, .suggestion-placeholder {
+        width: 42px; height: 42px; object-fit: cover;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .suggestion-placeholder {
+        background: #222; display: flex; align-items: center; justify-content: center;
+    }
+    .suggestion-name { font-size: 0.9rem; transition: 0.2s; }
+    .suggestion-name:hover { color: #d4af37 !important; }
+
+    /* زر المتابعة المصغر */
+    .btn-gold-mini {
+        width: 32px; height: 32px;
+        background: rgba(255, 255, 255, 0.1);
+        color: #d4af37; border: 1px solid #d4af37;
+        padding: 0; display: flex; align-items: center; justify-content: center;
+        transition: 0.3s;
+    }
+    .btn-gold-mini:hover {
+        background: #d4af37; color: #000; transform: rotate(90deg);
+    }
+
+    .border-white-10 { border-color: rgba(255, 255, 255, 0.08) !important; }
+    .hover-bg-light:hover { background: rgba(255, 255, 255, 0.03) !important; }
+</style>

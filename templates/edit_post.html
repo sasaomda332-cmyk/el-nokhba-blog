@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block title %}تعديل المنشور | {{ form.instance.title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        
+        <div class="glass-form-card mb-5">
+            
+            <div class="card-header border-0 bg-transparent p-4 pb-0">
+                <h3 class="fw-bold text-white mb-1">
+                    <i class="bi bi-pencil-square text-warning me-2"></i> تعديل المنشور
+                </h3>
+                <p class="text-white-50 small">
+                    أنت تقوم بتعديل: <span class="text-warning fw-bold">"{{ form.instance.title }}"</span>
+                </p>
+            </div>
+
+            <div class="card-body p-4">
+                <form method="post" enctype="multipart/form-data" id="editPostForm">
+                    {% csrf_token %}
+                    
+                    {% if form.non_field_errors %}
+                        <div class="alert glass-alert text-danger mb-4">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    <div class="luxury-input-wrapper mb-4">
+                        <input type="text" name="title" id="id_title" 
+                               class="form-control-luxury" placeholder=" " 
+                               value="{{ form.title.value|default:'' }}" required>
+                        <label for="id_title" class="floating-label">عنوان المنشور</label>
+                        <i class="bi bi-type-h1 field-icon"></i>
+                        {% if form.title.errors %}
+                            <small class="text-danger d-block mt-1">{{ form.title.errors.0 }}</small>
+                        {% endif %}
+                    </div>
+
+                    <div class="luxury-input-wrapper mb-4">
+                        <textarea name="content" id="id_content" 
+                                  class="form-control-luxury" placeholder=" " 
+                                  style="min-height: 200px; resize: none;" required>{{ form.content.value|default:'' }}</textarea>
+                        <label for="id_content" class="floating-label">المحتوى</label>
+                        <i class="bi bi-text-paragraph field-icon" style="top: 15px;"></i>
+                        {% if form.content.errors %}
+                            <small class="text-danger d-block mt-1">{{ form.content.errors.0 }}</small>
+                        {% endif %}
+                    </div>
+
+                    <div class="alert glass-info-alert mb-4">
+                        <i class="bi bi-info-circle-fill me-2"></i>
+                        يمكنك رفع صور أو فيديو جديد لاستبدال الحالي، أو ترك الحقول فارغة للاحتفاظ بالملفات القديمة.
+                    </div>
+
+                    <div class="row g-3 mb-5">
+                        <div class="col-md-6">
+                            <div class="upload-box" onclick="document.getElementById('id_images').click()">
+                                <i class="bi bi-images display-4 mb-2 text-warning icon-float"></i>
+                                <h6 class="text-white fw-bold">تغيير الصور</h6>
+                                <p class="text-white-50 small mb-0" id="image-file-name">
+                                    {% if form.instance.images.exists %}
+                                        يوجد {{ form.instance.images.count }} صور حالياً
+                                    {% else %}
+                                        اضغط لرفع صور
+                                    {% endif %}
+                                </p>
+                                <input type="file" name="images" id="id_images" multiple accept="image/*" class="d-none" onchange="updateFileName(this, 'image-file-name')">
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="upload-box" onclick="document.getElementById('id_video').click()">
+                                <i class="bi bi-camera-reels display-4 mb-2 text-danger icon-float"></i>
+                                <h6 class="text-white fw-bold">تغيير الفيديو</h6>
+                                <p class="text-white-50 small mb-0" id="video-file-name">
+                                    {% if form.instance.video %}
+                                        يوجد فيديو حالياً
+                                    {% else %}
+                                        اضغط لرفع فيديو
+                                    {% endif %}
+                                </p>
+                                <input type="file" name="video" id="id_video" accept="video/*" class="d-none" onchange="updateFileName(this, 'video-file-name')">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-3 pt-3 border-top border-white-10">
+                        <button type="submit" class="btn btn-gold flex-grow-1">
+                            حفظ التعديلات <i class="bi bi-check2-circle ms-1"></i>
+                        </button>
+                        <a href="{% url 'post_detail' form.instance.slug %}" class="btn btn-glass-cancel px-4">إلغاء</a>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    /* نفس ستايلات الفورم الموحدة */
+    .glass-form-card {
+        background: rgba(25, 25, 25, 0.7);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 20px;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.5);
+    }
+
+    .luxury-input-wrapper {
+        position: relative; margin-bottom: 25px;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.1); 
+        background: rgba(255, 255, 255, 0.02);
+        border-radius: 8px 8px 0 0; transition: 0.3s;
+    }
+    .luxury-input-wrapper:focus-within { border-bottom-color: #d4af37; background: rgba(255, 255, 255, 0.05); }
+
+    .form-control-luxury {
+        background: transparent; border: none; color: #fff; width: 100%;
+        padding: 15px 15px 15px 45px; font-size: 1.1rem; outline: none; box-shadow: none;
+    }
+    .floating-label {
+        position: absolute; top: 15px; right: 10px; color: rgba(255, 255, 255, 0.5);
+        pointer-events: none; transition: 0.3s ease all;
+    }
+    .form-control-luxury:focus ~ .floating-label,
+    .form-control-luxury:not(:placeholder-shown) ~ .floating-label {
+        top: -10px; font-size: 0.8rem; color: #d4af37; font-weight: bold; right: 0;
+    }
+    .field-icon { position: absolute; left: 15px; top: 18px; font-size: 1.2rem; color: rgba(255, 255, 255, 0.3); }
+
+    .upload-box {
+        border: 2px dashed rgba(255, 255, 255, 0.15); border-radius: 15px; padding: 30px;
+        text-align: center; cursor: pointer; transition: 0.3s; background: rgba(255, 255, 255, 0.01);
+    }
+    .upload-box:hover { border-color: #d4af37; background: rgba(212, 175, 55, 0.05); transform: translateY(-3px); }
+
+    .btn-gold {
+        background: linear-gradient(45deg, #d4af37, #b48811); border: none; color: #000; font-weight: 800; padding: 12px; border-radius: 10px; transition: 0.3s;
+    }
+    .btn-gold:hover { background: linear-gradient(45deg, #eecf64, #d4af37); box-shadow: 0 5px 20px rgba(212, 175, 55, 0.4); }
+
+    .btn-glass-cancel {
+        background: rgba(255, 255, 255, 0.05); color: rgba(255, 255, 255, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; display: flex; align-items: center; justify-content: center;
+    }
+    .btn-glass-cancel:hover { background: rgba(255, 0, 0, 0.1); border-color: rgba(255, 0, 0, 0.3); color: #ff6b6b; }
+
+    .glass-info-alert {
+        background: rgba(13, 110, 253, 0.15); border: 1px solid rgba(13, 110, 253, 0.3);
+        color: #fff; border-radius: 10px; padding: 15px; font-size: 0.9rem;
+    }
+</style>
+
+<script>
+    function updateFileName(input, labelId) {
+        const label = document.getElementById(labelId);
+        if (input.files && input.files.length > 1) {
+            label.innerText = `سيتم رفع ${input.files.length} ملفات جديدة`;
+            label.classList.add('text-warning');
+        } else if (input.files && input.files.length === 1) {
+            label.innerText = input.files[0].name;
+            label.classList.add('text-warning');
+        }
+    }
+</script>
+{% endblock %}

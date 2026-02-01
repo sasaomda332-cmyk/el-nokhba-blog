@@ -1,0 +1,325 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}مدونة النخبة{% endblock %}</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ===== 1. الألوان والخلفية (GLOBAL THEME) ===== */
+        :root {
+            --gold-primary: #d4af37;
+            --gold-hover: #eecf64;
+            --dark-bg: #050505;
+            --border-light: rgba(255, 255, 255, 0.1);
+            --text-main: #ffffff;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: radial-gradient(circle at 50% 0%, #1a1a1a 0%, #000000 100%);
+            background-attachment: fixed;
+            overflow-x: hidden;
+        }
+
+        /* ===== 2. النافبار واللوجو (Navbar & Logo Glow) ===== */
+        .navbar-luxury {
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-light);
+            padding: 10px 0;
+            z-index: 1000;
+        }
+
+        /* اللوجو المنور - التعديل اللي طلبته */
+        .navbar-brand { 
+            font-weight: 800; font-size: 1.6rem; color: #fff !important; 
+            letter-spacing: 1px;
+            transition: all 0.3s ease-in-out;
+            text-shadow: none; /* الوضع الطبيعي */
+        }
+        .navbar-brand span { color: var(--gold-primary); transition: all 0.3s ease-in-out; }
+
+        /* تأثير التوهج عند الهوفر */
+        .navbar-brand:hover {
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.6), 0 0 10px rgba(255, 255, 255, 0.4);
+            transform: scale(1.02);
+        }
+        .navbar-brand:hover span {
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.8), 0 0 10px rgba(212, 175, 55, 0.6);
+        }
+
+        .nav-link { color: rgba(255,255,255,0.7) !important; font-weight: 600; transition: 0.3s; }
+        .nav-link:hover { color: var(--gold-primary) !important; }
+
+        /* ===== 3. إصلاح القوائم المنسدلة (Dropdown Fixes) ===== */
+        .dropdown-menu-dark {
+            background-color: #1a1a1a;
+            border: 1px solid var(--border-light);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        
+        /* الكلاس السحري لإصلاح اتجاه القوائم في العربي */
+        .fix-rtl-dropdown {
+            left: 0 !important;   /* يبدأ من الشمال */
+            right: auto !important; /* يلغي اليمين */
+            transform: none !important; /* يلغي حسابات بوتستراب الغلط */
+            top: 100% !important;
+            margin-top: 10px !important;
+            min-width: 250px;
+        }
+
+        /* ===== 4. الأزرار (Buttons) ===== */
+        .btn-gold {
+            background: linear-gradient(45deg, #d4af37, #b48811);
+            border: none; color: #000; font-weight: bold;
+            transition: 0.3s;
+        }
+        .btn-gold:hover {
+            background: linear-gradient(45deg, #eecf64, #d4af37);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+        }
+
+        /* ===== 5. رسالة التنبيه للشير (Custom Toast) ===== */
+        .custom-toast {
+            position: fixed; bottom: 20px; left: 50%;
+            transform: translateX(-50%) translateY(100px); /* مخفي تحت */
+            background: rgba(30, 30, 30, 0.95); color: #fff;
+            padding: 12px 25px; border-radius: 50px;
+            border: 1px solid #d4af37;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+            z-index: 9999; opacity: 0;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            display: flex; align-items: center; font-weight: bold;
+        }
+        .custom-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+        footer { background: #000; border-top: 1px solid var(--border-light); margin-top: auto; padding: 20px 0; }
+    </style>
+    
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-luxury sticky-top">
+        <div class="container-fluid px-lg-5"> 
+            
+            <a class="navbar-brand" href="{% url 'post_list' %}">SALAH<span>BLOG</span></a>
+            
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <i class="bi bi-list text-white fs-2"></i>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                
+                <form class="d-flex mx-auto my-3 my-lg-0 position-relative" style="max-width: 500px; width: 100%;" action="{% url 'post_list' %}" method="GET">
+                    <input class="form-control bg-transparent text-white rounded-pill ps-4" 
+                           style="border: 1px solid rgba(255,255,255,0.2);" 
+                           type="search" name="q" placeholder="ابحث عن مقال، شخص، أو موضوع..." value="{{ request.GET.q|default:'' }}">
+                    <button class="btn position-absolute top-0 end-0 text-gold pe-3" type="submit">
+                        <i class="bi bi-search text-warning"></i>
+                    </button>
+                </form>
+
+                <ul class="navbar-nav align-items-center gap-3">
+                    {% if user.is_authenticated %}
+                        
+                        <li class="nav-item">
+                            <a class="btn btn-sm btn-outline-light rounded-pill px-3 d-flex align-items-center gap-2" href="{% url 'create_post' %}">
+                                <i class="bi bi-plus-lg"></i> <span>نشر</span>
+                            </a>
+                        </li>
+
+                        <li class="nav-item dropdown position-relative">
+                            <a class="nav-link" href="#" data-bs-toggle="dropdown" data-bs-display="static">
+                                <i class="bi bi-bell fs-5"></i>
+                                {% if user.notifications.filter.count > 0 %}
+                                    <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-dark rounded-circle" style="width: 10px; height: 10px;"></span>
+                                {% endif %}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-dark p-0 fix-rtl-dropdown">
+                                <li><h6 class="dropdown-header border-bottom border-secondary text-end py-2">الإشعارات 🔔</h6></li>
+                                {% for notif in user.notifications.all|slice:":5" %}
+                                <li>
+                                    <a class="dropdown-item d-flex align-items-center py-2 text-end" href="{% url 'notifications' %}">
+                                        {% if notif.sender.profile.avatar %}
+                                            <img src="{{ notif.sender.profile.avatar.url }}" class="rounded-circle ms-2" width="30" height="30">
+                                        {% else %}
+                                            <i class="bi bi-person-circle ms-2 fs-5"></i>
+                                        {% endif %}
+                                        <div class="text-truncate small">
+                                            <strong>{{ notif.sender.username }}</strong>
+                                            {% if notif.notification_type == 'like' %}أعجب بمنشورك{% elif notif.notification_type == 'comment' %}علق عليك{% else %}تابعك{% endif %}
+                                        </div>
+                                    </a>
+                                </li>
+                                {% empty %}
+                                <li class="text-center py-3 small text-muted">لا توجد إشعارات جديدة</li>
+                                {% endfor %}
+                                <li><a class="dropdown-item text-center small text-warning border-top border-secondary py-2" href="{% url 'notifications' %}">عرض الكل</a></li>
+                            </ul>
+                        </li>
+                        
+                        <li class="nav-item dropdown position-relative">
+                            <a class="nav-link d-flex align-items-center p-0" href="#" data-bs-toggle="dropdown" data-bs-display="static">
+                                {% if user.profile.avatar %}
+                                    <img src="{{ user.profile.avatar.url }}" class="rounded-circle border border-secondary" width="40" height="40" style="object-fit: cover;">
+                                {% else %}
+                                    <div class="rounded-circle bg-dark border border-secondary d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                        <i class="bi bi-person text-white"></i>
+                                    </div>
+                                {% endif %}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-dark mt-2 shadow-lg border-secondary fix-rtl-dropdown">
+                                <li><a class="dropdown-item text-end" href="{% url 'profile' user.username %}"><i class="bi bi-person-circle ms-2"></i> الملف الشخصي</a></li>
+                                <li><a class="dropdown-item text-end" href="{% url 'inbox' %}"><i class="bi bi-chat-dots-fill ms-2"></i> الرسائل</a></li>
+                                <li><a class="dropdown-item text-end" href="{% url 'edit_profile' %}"><i class="bi bi-gear-fill ms-2"></i> الإعدادات</a></li>
+                                <li><hr class="dropdown-divider border-secondary"></li>
+                                <li>
+                                    <form method="post" action="{% url 'logout' %}">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item text-danger text-end"><i class="bi bi-box-arrow-right ms-2"></i> تسجيل الخروج</button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+
+                    {% else %}
+                        <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">دخول</a></li>
+                        <li class="nav-item"><a class="btn btn-gold rounded-pill px-4" href="{% url 'signup' %}">انضمام</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-3 position-fixed top-0 start-50 translate-middle-x" style="z-index: 2000; max-width: 400px;">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-dismissible fade show shadow-lg border-0" style="background: rgba(30,30,30,0.95); color: #fff; border-right: 4px solid #d4af37 !important;">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-info-circle-fill text-warning me-2"></i>
+                        <div>{{ message }}</div>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <div class="container py-4" style="flex: 1;">
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer class="text-center text-white-50 small">
+        <p class="mb-0">&copy; 2026 SALAH BLOG | Design by <strong>Masterpiece</strong></p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            
+            // 1. استخراج CSRF Token
+            function getCookie(name) {
+                let cookieValue = null;
+                if (document.cookie && document.cookie !== '') {
+                    const cookies = document.cookie.split(';');
+                    for (let i = 0; i < cookies.length; i++) {
+                        const cookie = cookies[i].trim();
+                        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                            break;
+                        }
+                    }
+                }
+                return cookieValue;
+            }
+            const csrftoken = getCookie('csrftoken');
+
+            // 2. نظام اللايك الذكي (يحدث العداد والأيقونة)
+            document.body.addEventListener('click', function(e) {
+                const btn = e.target.closest('.like-btn');
+                if (btn) {
+                    e.preventDefault();
+                    const url = btn.href;
+                    const icon = btn.querySelector('i');
+                    // بنجيب ID العداد من ID الزرار
+                    const slugId = btn.id ? btn.id.replace('btn-like-', '') : null;
+                    const countSpan = slugId ? document.getElementById('count-' + slugId) : null;
+
+                    fetch(url, {
+                        method: 'POST',
+                        headers: { 
+                            'X-CSRFToken': csrftoken, 
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Content-Type': 'application/json'
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        // تحديث الأيقونة
+                        if (data.liked) {
+                            icon.className = 'bi bi-heart-fill text-danger fs-4 transition-icon';
+                        } else {
+                            icon.className = 'bi bi-heart text-white fs-4 transition-icon';
+                        }
+                        // تحديث العداد
+                        if (countSpan) {
+                            countSpan.textContent = data.count > 0 ? data.count + ' إعجاب' : 'كن أول المعجبين';
+                        }
+                    })
+                    .catch(console.error);
+                }
+            });
+
+            // 3. نظام الشير الآمن (عشان اللابتوب مايهنجش)
+            document.body.addEventListener('click', function(e) {
+                const shareBtn = e.target.closest('.share-btn');
+                if (shareBtn) {
+                    e.preventDefault();
+                    const url = window.location.origin + shareBtn.dataset.url;
+                    const title = shareBtn.dataset.title || 'منشور مميز';
+
+                    // لو موبايل (أندرويد أو آيفون) -> افتح الشير الأصلي
+                    if (navigator.share && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+                        navigator.share({ title: title, url: url }).catch(console.error);
+                    } else {
+                        // لو لابتوب -> انسخ الرابط واظهر رسالة شيك
+                        navigator.clipboard.writeText(url).then(() => {
+                            showToast('تم نسخ الرابط! 📋');
+                        }).catch(() => {
+                            showToast('فشل النسخ، انسخه يدوياً.');
+                        });
+                    }
+                }
+            });
+
+            // دالة لإظهار رسالة التنبيه (Toast)
+            function showToast(message) {
+                const toast = document.createElement('div');
+                toast.className = 'custom-toast';
+                toast.innerHTML = `<i class="bi bi-check-circle-fill me-2"></i> ${message}`;
+                document.body.appendChild(toast);
+                // أنيميشن الظهور
+                setTimeout(() => toast.classList.add('show'), 100);
+                // أنيميشن الاختفاء والمسح
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                    setTimeout(() => toast.remove(), 300);
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>

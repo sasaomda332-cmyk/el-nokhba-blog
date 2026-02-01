@@ -1,0 +1,189 @@
+{% for post in data %}
+<div class="card mb-4 glass-post-card hover-effect">
+    
+    <div class="card-header bg-transparent border-0 d-flex justify-content-between align-items-center p-4">
+        <div class="d-flex align-items-center">
+            <a href="{% url 'profile' post.author.username %}" class="position-relative profile-link">
+                {% if post.author.profile.avatar %}
+                    <img src="{{ post.author.profile.avatar.url }}" class="rounded-circle profile-img">
+                {% else %}
+                    <div class="rounded-circle profile-placeholder">
+                        <i class="bi bi-person-fill fs-5"></i>
+                    </div>
+                {% endif %}
+                
+                {% if post.author.profile.is_vip %}
+                    <span class="vip-badge" title="عضو نخبة">
+                        <i class="bi bi-star-fill text-dark small"></i>
+                    </span>
+                {% endif %}
+            </a>
+            
+            <div class="ms-3">
+                <a href="{% url 'profile' post.author.username %}" class="text-decoration-none">
+                    <h6 class="mb-0 fw-bold text-white author-name">{{ post.author.username }}</h6>
+                </a>
+                <small class="text-white-50 time-ago" style="font-size: 0.75rem;">
+                    {{ post.created_at|timesince }} مضت
+                </small>
+            </div>
+        </div>
+
+        {% if request.user == post.author %}
+        <div class="dropdown">
+            <button class="btn btn-icon text-white-50" type="button" data-bs-toggle="dropdown">
+                <i class="bi bi-three-dots"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end glass-dropdown">
+                <li><a class="dropdown-item text-warning" href="{% url 'edit_post' post.slug %}"><i class="bi bi-pencil-square me-2"></i> تعديل</a></li>
+                <li><a class="dropdown-item text-danger" href="{% url 'delete_post' post.slug %}"><i class="bi bi-trash3 me-2"></i> حذف</a></li>
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="card-body px-4 pt-0">
+        <a href="{% url 'post_detail' post.slug %}" class="text-decoration-none">
+            <p class="card-text text-white mb-4 post-text" dir="auto">
+                {{ post.content|linebreaksbr|truncatewords:50 }}
+            </p>
+        </a>
+
+        {% if post.video %}
+            <div class="media-container video-container mb-3">
+                <video controls preload="metadata" class="w-100 rounded-4 shadow-sm">
+                    <source src="{{ post.video.url }}" type="video/mp4">
+                    المتصفح لا يدعم الفيديو.
+                </video>
+            </div>
+        {% endif %}
+
+        {% if post.images.all %}
+            <div class="media-container image-container mb-3 rounded-4 overflow-hidden shadow-lg position-relative">
+                {% if post.images.count == 1 %}
+                    <img src="{{ post.images.first.image.url }}" class="img-fluid w-100" style="max-height: 500px; object-fit: cover;">
+                {% else %}
+                    <div id="carousel{{ post.id }}" class="carousel slide" data-bs-ride="carousel">
+                        <div class="carousel-inner">
+                            {% for img in post.images.all %}
+                                <div class="carousel-item {% if forloop.first %}active{% endif %}">
+                                    <img src="{{ img.image.url }}" class="d-block w-100" style="height: 450px; object-fit: cover;">
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <button class="carousel-control-prev" type="button" data-bs-target="#carousel{{ post.id }}" data-bs-slide="prev">
+                            <span class="carousel-nav-icon"><i class="bi bi-chevron-right"></i></span>
+                        </button>
+                        <button class="carousel-control-next" type="button" data-bs-target="#carousel{{ post.id }}" data-bs-slide="next">
+                            <span class="carousel-nav-icon"><i class="bi bi-chevron-left"></i></span>
+                        </button>
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="card-footer bg-transparent border-top px-4 py-3" style="border-color: rgba(255,255,255,0.05) !important;">
+        <div class="d-flex justify-content-between align-items-center">
+            <div class="d-flex gap-4">
+                <a href="{% url 'like_post' post.slug %}" class="btn-action like-btn d-flex align-items-center {% if request.user in post.likes.all %}liked{% endif %}">
+                    <i class="bi {% if request.user in post.likes.all %}bi-heart-fill text-danger{% else %}bi-heart{% endif %} fs-5 icon-pulse"></i>
+                    <span class="ms-2 fw-bold small">{{ post.likes.count }}</span>
+                </a>
+
+                <a href="{% url 'post_detail' post.slug %}" class="btn-action d-flex align-items-center text-white-50">
+                    <i class="bi bi-chat-dots fs-5 icon-pulse"></i>
+                    <span class="ms-2 fw-bold small">{{ post.comments.count }}</span>
+                </a>
+            </div>
+
+            <button class="btn-icon text-white-50">
+                <i class="bi bi-share fs-6"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+{% empty %}
+    {% endfor %}
+
+
+<style>
+    /* الكارت الزجاجي */
+    .glass-post-card {
+        background: rgba(25, 25, 25, 0.6);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 20px;
+        transition: all 0.3s ease;
+    }
+    
+    .hover-effect:hover {
+        transform: translateY(-5px);
+        border-color: rgba(212, 175, 55, 0.3);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .profile-img, .profile-placeholder {
+        width: 48px; height: 48px;
+        border: 2px solid #d4af37;
+        padding: 2px;
+    }
+    .profile-placeholder {
+        background: #1a1a1a; color: #fff;
+        display: flex; align-items: center; justify-content: center;
+    }
+    
+    .vip-badge {
+        position: absolute; bottom: -2px; right: -2px;
+        background: #ffc107;
+        border: 2px solid #1a1a1a;
+        border-radius: 50%; width: 18px; height: 18px;
+        display: flex; align-items: center; justify-content: center;
+    }
+
+    .author-name { font-size: 1rem; transition: 0.2s; }
+    .profile-link:hover .author-name { color: #d4af37 !important; }
+
+    .post-text {
+        font-size: 1.05rem; line-height: 1.7; color: rgba(255,255,255,0.9);
+    }
+
+    .media-container {
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .carousel-nav-icon {
+        background: rgba(0,0,0,0.6); border-radius: 50%; width: 35px; height: 35px;
+        display: flex; align-items: center; justify-content: center; color: #fff;
+        backdrop-filter: blur(5px);
+    }
+
+    .btn-action {
+        text-decoration: none; color: rgba(255,255,255,0.6); transition: 0.2s;
+    }
+    .btn-action:hover { color: #fff; }
+    
+    .icon-pulse:hover {
+        transform: scale(1.15);
+        transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .btn-icon {
+        background: transparent; border: none; width: 35px; height: 35px;
+        border-radius: 50%; display: flex; align-items: center; justify-content: center;
+        transition: 0.2s;
+    }
+    .btn-icon:hover {
+        background: rgba(255,255,255,0.1); color: #fff;
+    }
+
+    .glass-dropdown {
+        background: rgba(20, 20, 20, 0.95);
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(212, 175, 55, 0.2);
+    }
+    .glass-dropdown .dropdown-item:hover {
+        background: rgba(212, 175, 55, 0.1);
+    }
+</style>

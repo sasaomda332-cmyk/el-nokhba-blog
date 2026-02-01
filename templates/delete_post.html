@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}حذف المنشور | تنبيه هام{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 60vh;">
+    <div class="col-md-6 col-lg-5">
+        
+        <div class="glass-danger-card text-center p-5">
+            
+            <div class="mb-4">
+                <div class="danger-icon-circle">
+                    <i class="bi bi-exclamation-triangle-fill"></i>
+                </div>
+            </div>
+
+            <h3 class="text-white fw-bold mb-3">هل أنت متأكد تماماً؟</h3>
+            
+            <p class="text-white-50 mb-4" style="font-size: 1.1rem;">
+                أنت على وشك حذف المنشور بعنوان: <br>
+                <span class="text-white fw-bold d-block mt-3 p-2 rounded border border-danger bg-danger-subtle text-danger">
+                    "{{ post.title }}"
+                </span>
+                <br>
+                <span class="small text-danger fw-bold mt-2 d-block">
+                    <i class="bi bi-x-circle me-1"></i> هذه العملية نهائية ولا يمكن التراجع عنها.
+                </span>
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+                <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center">
+                    
+                    <a href="{% url 'post_detail' post.slug %}" class="btn btn-glass-secondary px-4 py-2">
+                        <i class="bi bi-arrow-return-right me-2"></i> تراجع، لا تحذف
+                    </a>
+                    
+                    <button type="submit" class="btn btn-danger-glow px-4 py-2">
+                        <i class="bi bi-trash3-fill me-2"></i> نعم، احذف
+                    </button>
+                    
+                </div>
+            </form>
+
+        </div>
+
+    </div>
+</div>
+
+<style>
+    /* كارت الحذف الزجاجي (Tinted Red) */
+    .glass-danger-card {
+        background: rgba(40, 10, 10, 0.7); /* لون أحمر غامق جداً وشفاف */
+        backdrop-filter: blur(25px);
+        border: 1px solid rgba(255, 50, 50, 0.15);
+        border-radius: 25px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+        transition: transform 0.3s;
+    }
+    .glass-danger-card:hover {
+        transform: scale(1.02); /* تكبير بسيط للترهيب */
+        border-color: rgba(255, 50, 50, 0.3);
+    }
+
+    /* أيقونة الخطر */
+    .danger-icon-circle {
+        width: 90px; height: 90px;
+        background: rgba(220, 53, 69, 0.1);
+        color: #dc3545;
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 3rem;
+        margin: 0 auto;
+        border: 2px solid rgba(220, 53, 69, 0.3);
+        box-shadow: 0 0 30px rgba(220, 53, 69, 0.2); /* توهج أحمر */
+        animation: pulse-red 2s infinite;
+    }
+
+    /* زر الحذف المتوهج */
+    .btn-danger-glow {
+        background: linear-gradient(135deg, #dc3545, #8a101e);
+        border: none; color: #fff; font-weight: bold; border-radius: 12px;
+        transition: 0.3s;
+    }
+    .btn-danger-glow:hover {
+        box-shadow: 0 0 20px rgba(220, 53, 69, 0.6);
+        transform: translateY(-2px);
+    }
+
+    /* زر التراجع الزجاجي */
+    .btn-glass-secondary {
+        background: rgba(255,255,255,0.05); color: #fff; 
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 12px; transition: 0.3s;
+    }
+    .btn-glass-secondary:hover {
+        background: rgba(255,255,255,0.15); color: #fff;
+        border-color: #fff;
+    }
+
+    /* أنيميشن النبض */
+    @keyframes pulse-red {
+        0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.4); }
+        70% { box-shadow: 0 0 0 15px rgba(220, 53, 69, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+    }
+</style>
+{% endblock %}

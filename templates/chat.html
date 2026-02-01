@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block title %}محادثة مع {{ target_user.username }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center h-100">
+    <div class="col-lg-8 h-100">
+        
+        <div class="glass-chat-container d-flex flex-column">
+            
+            <div class="chat-header p-3 d-flex align-items-center border-bottom border-white-10">
+                <a href="{% url 'profile' target_user.username %}" class="d-flex align-items-center text-decoration-none">
+                    <div class="position-relative">
+                        {% if target_user.profile.avatar %}
+                            <img src="{{ target_user.profile.avatar.url }}" class="chat-avatar">
+                        {% else %}
+                            <div class="chat-avatar-placeholder"><i class="bi bi-person-fill"></i></div>
+                        {% endif %}
+                        <span class="online-indicator"></span> 
+                    </div>
+                    
+                    <div class="ms-3">
+                        <h6 class="text-white fw-bold mb-0">{{ target_user.username }}</h6>
+                        <small class="text-gold">عضو نخبة</small>
+                    </div>
+                </a>
+                
+                <a href="{% url 'inbox' %}" class="btn btn-sm btn-glass-icon ms-auto" title="الرجوع للرسائل">
+                    <i class="bi bi-arrow-left"></i>
+                </a>
+            </div>
+
+            <div class="chat-body p-4" id="chatBody">
+                {% for message in messages_list %}
+                    
+                    {% if message.sender == request.user %}
+                        <div class="d-flex justify-content-start mb-3">
+                            <div class="message-bubble sent-bubble">
+                                <p class="mb-1 text-dark fw-bold">{{ message.content }}</p>
+                                <small class="d-block text-dark-50 text-end" style="font-size: 0.65rem;">
+                                    {{ message.timestamp|date:"h:i A" }} 
+                                    <i class="bi bi-check2-all ms-1"></i>
+                                </small>
+                            </div>
+                        </div>
+                    
+                    {% else %}
+                        <div class="d-flex justify-content-end mb-3">
+                            <div class="message-bubble received-bubble">
+                                <p class="mb-1 text-white">{{ message.content }}</p>
+                                <small class="d-block text-white-50 text-start" style="font-size: 0.65rem;">
+                                    {{ message.timestamp|date:"h:i A" }}
+                                </small>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                {% empty %}
+                    <div class="text-center mt-5">
+                        <span class="badge bg-glass text-white-50 fw-normal px-4 py-2 rounded-pill">
+                            ابدأ الحديث الآن مع {{ target_user.username }} 💬
+                        </span>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <div class="chat-footer p-3 border-top border-white-10">
+                <form method="post" class="d-flex gap-2 align-items-center">
+                    {% csrf_token %}
+                    
+                    <div class="flex-grow-1 position-relative">
+                        <input type="text" name="content" class="form-control chat-input" placeholder="اكتب رسالتك..." required autocomplete="off">
+                    </div>
+
+                    <button type="submit" class="btn btn-send-gold">
+                        <i class="bi bi-send-fill"></i>
+                    </button>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+    /* الإطار الخارجي */
+    .glass-chat-container {
+        background: rgba(20, 20, 20, 0.8);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 20px;
+        height: 75vh; /* ارتفاع ثابت عشان السكرول يشتغل */
+        overflow: hidden;
+    }
+
+    /* الصور */
+    .chat-avatar, .chat-avatar-placeholder { 
+        width: 45px; height: 45px; border-radius: 50%; object-fit: cover; 
+        border: 2px solid rgba(212, 175, 55, 0.5); 
+    }
+    .chat-avatar-placeholder { background: #333; display: flex; align-items: center; justify-content: center; color: #fff; }
+    
+    .text-gold { color: #d4af37; font-size: 0.75rem; }
+    .online-indicator {
+        position: absolute; bottom: 2px; right: 2px; width: 10px; height: 10px;
+        background: #28a745; border-radius: 50%; border: 2px solid #1a1a1a;
+    }
+
+    /* منطقة السكرول */
+    .chat-body {
+        flex-grow: 1; overflow-y: auto;
+        scrollbar-width: thin; scrollbar-color: #333 transparent;
+    }
+    .chat-body::-webkit-scrollbar { width: 6px; }
+    .chat-body::-webkit-scrollbar-thumb { background-color: #333; border-radius: 10px; }
+
+    /* الفقاعات (Bubbles) */
+    .message-bubble {
+        max-width: 75%; padding: 10px 15px; position: relative; font-size: 0.95rem; word-wrap: break-word;
+    }
+    
+    /* الستايل الذهبي (المرسل) */
+    .sent-bubble {
+        background: linear-gradient(135deg, #d4af37, #b48811);
+        color: #000;
+        border-radius: 15px 15px 15px 0; /* شكل الفقاعة */
+        box-shadow: 0 5px 15px rgba(212, 175, 55, 0.2);
+    }
+
+    /* الستايل الزجاجي (المستقبل) */
+    .received-bubble {
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        border-radius: 15px 15px 0 15px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    /* الإدخال */
+    .chat-input {
+        background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);
+        color: #fff; border-radius: 50px; padding: 10px 20px; transition: 0.3s;
+    }
+    .chat-input:focus {
+        background: rgba(255, 255, 255, 0.1); border-color: #d4af37; box-shadow: none; color: #fff;
+    }
+
+    /* زر الإرسال */
+    .btn-send-gold {
+        background: #d4af37; color: #000; border-radius: 50%; width: 45px; height: 45px;
+        display: flex; align-items: center; justify-content: center; border: none; transition: 0.3s;
+    }
+    .btn-send-gold:hover { transform: scale(1.1); background: #fff; }
+
+    .btn-glass-icon { 
+        background: rgba(255,255,255,0.1); color: #fff; border-radius: 50%; 
+        width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; 
+    }
+    .btn-glass-icon:hover { background: #d4af37; color: #000; }
+    
+    .bg-glass { background: rgba(255,255,255,0.05); backdrop-filter: blur(5px); }
+    .border-white-10 { border-color: rgba(255,255,255,0.1) !important; }
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        var chatBody = document.getElementById("chatBody");
+        chatBody.scrollTop = chatBody.scrollHeight;
+    });
+</script>
+{% endblock %}
